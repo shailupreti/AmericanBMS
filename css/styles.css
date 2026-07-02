@@ -2303,3 +2303,231 @@ h1, h2, h3, h4 {
     .cert-preview-grid { grid-template-columns: 1fr; }
     .cert-detail-header { flex-direction: column; text-align: center; }
 }
+
+/* ============================================================
+   DESIGN REFRESH (2026) — hero modernization, card & spacing
+   polish, micro-interactions. Appended overrides; applies to
+   every page via the shared stylesheet.
+   ============================================================ */
+:root {
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* --- Smoother section rhythm on large screens --- */
+.section { padding: clamp(72px, 9vw, 128px) 0; }
+.section-header { margin-bottom: clamp(44px, 6vw, 72px); }
+
+/* --- Section tag: crisper spacing + soft lift --- */
+.section-tag {
+    letter-spacing: 0.12em;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
+}
+
+/* ============================================================
+   HERO MODERNIZATION
+   ============================================================ */
+/* Dual-color aurora glow replacing the single flat blob */
+.hero-glow {
+    top: 8%;
+    width: min(920px, 92vw);
+    height: 680px;
+    background: radial-gradient(closest-side, rgba(59, 130, 246, 0.20), transparent 70%);
+    filter: blur(6px);
+    animation: heroGlowDrift 16s var(--ease-out-soft) infinite alternate;
+}
+.hero-glow::before {
+    content: '';
+    position: absolute;
+    top: 18%;
+    left: 40%;
+    width: 62%;
+    height: 72%;
+    background: radial-gradient(closest-side, rgba(139, 92, 246, 0.18), transparent 70%);
+    animation: heroGlowDrift2 20s var(--ease-out-soft) infinite alternate;
+}
+[data-theme="light"] .hero-glow { background: radial-gradient(closest-side, rgba(37, 99, 235, 0.14), transparent 70%); }
+[data-theme="light"] .hero-glow::before { background: radial-gradient(closest-side, rgba(124, 58, 237, 0.12), transparent 70%); }
+
+@keyframes heroGlowDrift {
+    from { transform: translateX(-50%) translateY(0) scale(1); }
+    to   { transform: translateX(-50%) translateY(28px) scale(1.08); }
+}
+@keyframes heroGlowDrift2 {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(-8%, 6%) scale(1.12); }
+}
+
+/* Depth on the gradient headline */
+.hero-title { margin-bottom: 24px; }
+.hero-title .gradient-text {
+    filter: drop-shadow(0 4px 24px rgba(99, 102, 241, 0.35));
+}
+
+/* Badge: gradient hairline border + soft glass shadow */
+.hero-badge {
+    position: relative;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+.hero-badge::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+/* Soft scrim so the hero blends into the first section */
+.hero-bg::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 180px;
+    background: linear-gradient(to bottom, transparent, var(--bg-primary));
+    pointer-events: none;
+}
+
+/* Floating telemetry tags: status dot + crisper depth */
+.hero-data-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    letter-spacing: 0.04em;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+.hero-data-tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-blue-light);
+    box-shadow: 0 0 8px var(--accent-blue-light);
+}
+
+/* ============================================================
+   CARD POLISH (all card variants)
+   ============================================================ */
+.pillar-card,
+.security-card,
+.impact-card,
+.cert-preview-card,
+.feoc-card {
+    transition: transform 0.4s var(--ease-out-soft),
+                box-shadow 0.4s var(--ease-out-soft),
+                border-color 0.4s var(--ease-out-soft),
+                background 0.4s var(--ease-out-soft);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 12px 30px -20px rgba(0, 0, 0, 0.7);
+}
+[data-theme="light"] .pillar-card,
+[data-theme="light"] .security-card,
+[data-theme="light"] .impact-card,
+[data-theme="light"] .cert-preview-card,
+[data-theme="light"] .feoc-card {
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 14px 30px -22px rgba(16, 24, 40, 0.5);
+}
+
+/* Springier lift */
+.pillar-card:hover, .pillar-card.visible:hover,
+.security-card:hover, .security-card.visible:hover,
+.impact-card:hover, .impact-card.visible:hover,
+.cert-preview-card:hover, .cert-preview-card.visible:hover,
+.feoc-card:hover, .feoc-card.visible:hover {
+    transform: translateY(-6px);
+}
+
+/* Gradient hover accent bar for cards without the animated border */
+.impact-card, .cert-preview-card, .feoc-card {
+    position: relative;
+    overflow: hidden;
+}
+.impact-card::after,
+.cert-preview-card::after,
+.feoc-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gradient-start), var(--gradient-end));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease-out-soft);
+}
+.impact-card:hover::after,
+.cert-preview-card:hover::after,
+.feoc-card:hover::after {
+    transform: scaleX(1);
+}
+
+/* Icon tiles: soft colored glow */
+.pillar-icon, .security-icon-large, .feoc-icon-wrap {
+    box-shadow: 0 10px 24px -8px rgba(59, 130, 246, 0.5);
+}
+
+/* ============================================================
+   BUTTON SHEEN
+   ============================================================ */
+.btn-primary:not(.btn-glow),
+.nav-cta {
+    position: relative;
+    overflow: hidden;
+}
+.btn-primary:not(.btn-glow)::after,
+.nav-cta::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.6s var(--ease-out-soft);
+    pointer-events: none;
+}
+.btn-primary:not(.btn-glow):hover::after,
+.nav-cta:hover::after {
+    left: 140%;
+}
+
+/* ============================================================
+   NAV / FORM MICRO-POLISH + SCROLLBAR
+   ============================================================ */
+.navbar.scrolled { box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.5); }
+
+.form-group input:hover,
+.form-group select:hover,
+.form-group textarea:hover { border-color: var(--accent-blue-light); }
+
+* { scrollbar-width: thin; scrollbar-color: var(--accent-blue) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(var(--gradient-start), var(--gradient-end));
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background-clip: padding-box;
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ============================================================
+   RESPECT REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+    .hero-glow,
+    .hero-glow::before,
+    .hero-data-tag,
+    .orbit-ring,
+    .btn-primary::after,
+    .nav-cta::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
