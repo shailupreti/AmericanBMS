@@ -1,0 +1,53 @@
+name: HTTPS Health Check
+
+on:
+  schedule:
+    - cron: '0 13 * * *'   # daily, 13:00 UTC (8 AM ET)
+  workflow_dispatch:        # manual run from the Actions tab
+
+permissions:
+  pages: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check http:// redirects to https://
+        id: redirect
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 http://americanbms.com/)
+          echo "http://americanbms.com/ returned: $code"
+          if [ "$code" = "301" ] || [ "$code" = "302" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check HTTPS loads and certificate validity
+        run: |
+          curl -sSf -o /dev/null --max-time 20 https://americanbms.com/
+          notafter=$(echo | openssl s_client -servername americanbms.com -connect americanbms.com:443 2>/dev/null \
+            | openssl x509 -noout -enddate | cut -d= -f2)
+          days=$(( ($(date -d "$notafter" +%s) - $(date +%s)) / 86400 ))
+          echo "Certificate expires: $notafter ($days days left)"
+          if [ "$days" -lt 14 ]; then
+            echo "::error::Certificate expires in $days days"
+            exit 1
+          fi
+
+      - name: Re-enable Enforce HTTPS if it is off
+        if: steps.redirect.outputs.ok == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "::warning::http:// is not redirecting — re-enabling Enforce HTTPS"
+          printf '{"cname":"americanbms.com","https_enforced":true}' \
+            | gh api -X PUT "repos/${{ github.repository }}/pages" --input -
+          sleep 45
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 http://americanbms.com/)
+          echo "Post-fix status: $code"
+          if [ "$code" != "301" ] && [ "$code" != "302" ]; then
+            echo "::error::Still not redirecting after re-enable — needs manual attention"
+            exit 1
+          fi
