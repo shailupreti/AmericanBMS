@@ -80,7 +80,9 @@ function makeCheckoutHandler(getStripe, env) {
       return res.status(e.code === "not_configured" ? 503 : 500).json({ error: "Checkout is not configured" });
     }
 
-    const site = (env.SITE_URL || "https://americanbms.com").replace(/\/$/, "");
+    /* Send the buyer back to the site they started from (an allowed origin: the live site, www, or a
+       local preview while testing), so the order page there can confirm the payment. */
+    const site = String(req.headers.origin || env.SITE_URL || "https://americanbms.com").replace(/\/$/, "");
     const s = SHIPPING[country];
     const automaticTax = String(env.STRIPE_AUTOMATIC_TAX).toLowerCase() === "true";
     const meta = { source: "americanbms.com", ship_country: country, request_id: requestId };

@@ -171,3 +171,12 @@ test("state rules", () => {
   assert.equal(canMove("payment_failed", "to_ship"), true);
   assert.equal(canMove("to_ship", "payment_failed"), false);
 });
+
+test("returns the buyer to the allowed site the checkout started from", async () => {
+  const s = mockStripe(), r = res();
+  await makeCheckoutHandler(() => s, ENV)({ ...cart(), headers: { origin: "http://localhost:8642" } }, r);
+  assert.equal(r.code, 200);
+  const { params } = s.calls.create[0];
+  assert.equal(params.success_url, "http://localhost:8642/order-success.html?session_id={CHECKOUT_SESSION_ID}");
+  assert.equal(params.cancel_url, "http://localhost:8642/cart.html");
+});
