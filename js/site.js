@@ -126,8 +126,8 @@
         else if (topic === "documents") msg.value = "Please send the American BMS 200A technical specification and register map. Our application: ";
         else if (topic === "inverters") msg.value = "Please send the current inverter profile list for the American BMS 200A. Our inverter make and model: ";
         else if (topic === "compliance") msg.value = "Please send the American BMS 200A compliance pack. Our pack and target standard: ";
-        else if (topic === "ci") msg.value = "Please add us to early access for the American BMS commercial and industrial series. Our application, system size and timing: ";
-        else if (topic === "utility") msg.value = "Please add us to early access for the American BMS 1500 V utility scale series. Our project, size and timing: ";
+        else if (topic === "ci") msg.value = "We would like a custom American BMS for a commercial and industrial system. Application, system voltage, energy and power, chemistry, number of racks, PCS or EMS, and timing: ";
+        else if (topic === "utility") msg.value = "We would like a custom American BMS for a utility scale project. String voltage, bank size in MWh, chemistry, number of containers, PCS or EMS, and timing: ";
         else if (topic === "chemistry") msg.value = "We would like to talk about a chemistry profile for our cell. Cell maker, chemistry and format: ";
         else if (topic === "program") msg.value = "We would like to talk about the American BMS platform. Our application, system size and timing: ";
       }
