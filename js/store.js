@@ -76,7 +76,7 @@
       } else if (showPrices()) {
         priceEl.innerHTML = A.money(unit) + (A.isPreview && !cfg.pricingApproved ? ' <span class="preview-tag">Proposed</span>' : "");
         if (!online(c)) noteEl.textContent = "per unit before freight and duties, which we include in your delivered quote";
-        else noteEl.textContent = q > 1 ? "per unit, " + A.money(unit * q) + " for " + q + " units, plus shipping and any sales tax" : "per unit, plus shipping and any sales tax";
+        else noteEl.textContent = q > 1 ? "per unit, " + A.money(unit * q) + " for " + q + " units, sales tax included, plus shipping" : "per unit, sales tax included, plus shipping";
       } else {
         priceEl.textContent = "Price on request"; noteEl.textContent = "We reply with pricing and lead time within one business day.";
       }
@@ -195,7 +195,7 @@
       if (showPrices()) {
         rows.push(['Subtotal (' + t.units + (t.units === 1 ? ' unit' : ' units') + ')', A.money(t.sub)]);
         rows.push(['Shipping to ' + countryName(c.country), isOn ? A.money(t.ship) : 'Quoted']);
-        rows.push(['Sales tax or GST', isOn ? 'Calculated at checkout' : 'Quoted']);
+        rows.push(['Sales tax', isOn ? 'Included in price' : 'Quoted']);
         sumEl.innerHTML = rows.map(function (r) { return '<div class="sum-row"><span>' + r[0] + '</span><span class="v">' + r[1] + '</span></div>'; }).join("") +
           '<div class="sum-row total"><span>' + (isOn ? 'Estimated total' : 'Product subtotal') + '</span><span class="v">' + A.money(isOn ? t.total : t.sub) + '</span></div>';
       } else {
@@ -229,8 +229,10 @@
       if (m === "link") { location.href = cfg.checkout.paymentLink + (cfg.checkout.paymentLink.indexOf("?") > -1 ? "&" : "?") + "client_reference_id=web-" + Date.now(); return; }
       go.disabled = true; go.textContent = "Opening secure checkout...";
       status.className = "status"; status.textContent = "";
+      /* one ID per checkout click: if the request is retried, Stripe returns the same session */
+      var rid = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : "r" + Date.now() + Math.random().toString(36).slice(2, 12);
       fetch(cfg.checkout.apiUrl, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: c.items, country: c.country }) })
+        body: JSON.stringify({ items: c.items, country: c.country, request_id: rid }) })
         .then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.url) throw new Error(d.error || "Checkout is not available"); return d; }); })
         .then(function (d) { location.href = d.url; })
         .catch(function (err) {
@@ -252,18 +254,44 @@
     el.querySelector("[data-preview-summary]").innerHTML = c.items.map(function (i) {
       return '<div class="sum-row"><span>' + i.qty + ' x ' + product(i.sku).name + '</span><span class="v">' + A.money(unitPrice(i.sku, i.qty) * i.qty) + '</span></div>';
     }).join("") + '<div class="sum-row"><span>Shipping to ' + countryName(c.country) + '</span><span class="v">' + A.money(t.ship) + '</span></div>' +
-      '<div class="sum-row"><span>Sales tax</span><span class="v">Set by Stripe Tax</span></div>' +
-      '<div class="sum-row total"><span>Total before tax</span><span class="v">' + A.money(t.total) + '</span></div>';
+      '<div class="sum-row"><span>Sales tax</span><span class="v">Included in price</span></div>' +
+      '<div class="sum-row total"><span>Total</span><span class="v">' + A.money(t.total) + '</span></div>';
   }
 
-  /* ---------- order success ---------- */
+  /* ---------- order success: show what Stripe reports, never assume ---------- */
   function initSuccess() {
     var el = document.getElementById("order-success");
     if (!el) return;
-    var c = load(); c.items = []; save(c);
     var id = new URLSearchParams(location.search).get("session_id");
-    var ref = el.querySelector("[data-ref]");
-    if (ref) ref.textContent = id ? "Stripe reference: " + id.slice(-12).toUpperCase() : (A.isPreview ? "Preview order. No payment was taken." : "");
+    var title = el.querySelector("[data-title]"), lead = el.querySelector("[data-lead]"), ref = el.querySelector("[data-ref]");
+    var steps = el.querySelector("[data-steps]"), icon = el.querySelector("[data-icon]"), actions = el.querySelector("[data-actions]");
+    var TEXT = {
+      paid: ["Thank you for your order", "Your payment is confirmed and Stripe has emailed your receipt. Within one business day we confirm the dispatch date, and we send tracking when your boards ship."],
+      processing: ["Your payment is processing", "Stripe is still confirming your payment, which can take a few business days for bank payments. We confirm the dispatch date as soon as it clears."],
+      open: ["Your payment was not completed", "No payment was taken. Your cart is saved, so you can go back and try again."],
+      unknown: ["We are confirming your payment", "We could not reach Stripe just now. Check your email for the Stripe receipt, or contact us with the reference below and we will confirm your order."],
+      preview: ["Thank you for your order", "Preview order. No payment was taken."]
+    };
+    function show(state, reference) {
+      var t = TEXT[state];
+      title.textContent = t[0]; lead.textContent = t[1];
+      var ok = state === "paid" || state === "processing" || state === "preview";
+      if (steps) steps.hidden = !(state === "paid" || state === "preview");
+      if (icon) icon.hidden = !ok;
+      if (ok) { var c = load(); c.items = []; save(c); }
+      if (state === "open" && actions) actions.innerHTML = '<a class="btn btn-primary btn-lg" href="cart.html">Back to your cart</a><a class="btn btn-outline btn-lg" href="contact.html?topic=order">Order by quote instead</a>';
+      if (ref) ref.textContent = reference ? "Stripe reference: " + reference : "";
+    }
+    if (!id) { show(A.isPreview ? "preview" : "open", ""); return; }
+    var api = cfg.checkout && cfg.checkout.apiUrl;
+    if (!api) { show(A.isPreview ? "preview" : "unknown", id.slice(-12).toUpperCase()); return; }
+    var url = api.replace(/\/api\/checkout\/?$/, "/api/order-status") + "?session_id=" + encodeURIComponent(id);
+    fetch(url).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
+      .then(function (d) {
+        var state = (d.payment_status === "paid" || d.payment_status === "no_payment_required") ? "paid" : d.status === "complete" ? "processing" : (d.status === "open" || d.status === "expired") ? "open" : "unknown";
+        show(state, d.reference || id.slice(-12).toUpperCase());
+      })
+      .catch(function () { show("unknown", id.slice(-12).toUpperCase()); });
   }
 
   function ready(fn) { if (document.readyState !== "loading") fn(); else document.addEventListener("DOMContentLoaded", fn); }
