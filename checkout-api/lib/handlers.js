@@ -189,6 +189,9 @@ function makeWebhookHandler(getStripe, env) {
       const raw = await readRaw(req);
       event = getStripe().webhooks.constructEvent(raw, req.headers["stripe-signature"], env.STRIPE_WEBHOOK_SECRET);
     } catch (e) {
+      /* Log why, never the secret or the payload, so a wrong secret and a body problem can be told apart. */
+      const sig = req.headers && req.headers["stripe-signature"];
+      console.warn("webhook signature check failed:", e && e.message, "| body bytes:", req.rawBody ? req.rawBody.length : "streamed", "| signature header:", sig ? "present" : "missing");
       return res.status(400).json({ error: "Invalid signature" });
     }
     const types = ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed"];
@@ -215,4 +218,19 @@ function makeWebhookHandler(getStripe, env) {
   };
 }
 
-module.exports = { makeCheckoutHandler, makeStatusHandler, makeWebhookHandler, canMove, stateFromSession };
+/* Web style entry for the webhook. Vercel hands the function a standard Request, and request.arrayBuffer()
+   gives the exact bytes Stripe signed, with no body parsing in between. It reuses the handler above. */
+function makeWebhookFetch(getStripe, env) {
+  const handler = makeWebhookHandler(getStripe, env);
+  return async function fetchHandler(request) {
+    const out = { code: 200, body: {} };
+    const res = { status(c) { out.code = c; return res; }, json(b) { out.body = b; return res; }, setHeader() {}, end() { return res; } };
+    const headers = {};
+    request.headers.forEach((v, k) => { headers[k.toLowerCase()] = v; });
+    const rawBody = request.method === "POST" ? Buffer.from(await request.arrayBuffer()) : Buffer.alloc(0);
+    await handler({ method: request.method, headers, rawBody }, res);
+    return new Response(JSON.stringify(out.body), { status: out.code, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  };
+}
+
+module.exports = { makeCheckoutHandler, makeStatusHandler, makeWebhookHandler, makeWebhookFetch, canMove, stateFromSession };
