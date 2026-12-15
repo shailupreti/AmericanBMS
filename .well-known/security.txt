@@ -1,0 +1,5 @@
+Contact: https://americanbms.com/contact.html
+Expires: 2027-12-31T23:59:00.000Z
+Preferred-Languages: en
+Canonical: https://americanbms.com/.well-known/security.txt
+Policy: https://americanbms.com/support.html#security
