@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert");
 const Stripe = require("stripe");
-const { makeCheckoutHandler, makeStatusHandler, makeWebhookHandler, canMove } = require("../lib/handlers");
+const { makeCheckoutHandler, makeStatusHandler, makeWebhookHandler, makeWebhookFetch, canMove } = require("../lib/handlers");
 
 const realStripe = new Stripe("sk_test_dummy");
 const WHSEC = "whsec_test_secret";
@@ -179,4 +179,19 @@ test("returns the buyer to the allowed site the checkout started from", async ()
   const { params } = s.calls.create[0];
   assert.equal(params.success_url, "http://localhost:8642/order-success.html?session_id={CHECKOUT_SESSION_ID}");
   assert.equal(params.cancel_url, "http://localhost:8642/cart.html");
+});
+
+test("web style webhook entry verifies the exact signed bytes and marks the order to ship", async () => {
+  const s = mockStripe();
+  s.sessions.set("cs_test_web", { id: "cs_test_web", status: "complete", payment_status: "paid", amount_total: 77400, currency: "usd", metadata: { source: "americanbms.com", ship_country: "US" }, payment_intent: { id: "pi_web", metadata: {} } });
+  s.pis.set("pi_web", { id: "pi_web", metadata: {} });
+  const payload = JSON.stringify({ id: "evt_web", type: "checkout.session.completed", data: { object: { id: "cs_test_web" } } }, null, 2);
+  const header = realStripe.webhooks.generateTestHeaderString({ payload, secret: WHSEC });
+  const fetchHandler = makeWebhookFetch(() => s, ENV);
+  const ok = await fetchHandler(new Request("https://x.test/api/webhook", { method: "POST", headers: { "Stripe-Signature": header, "Content-Type": "application/json" }, body: payload }));
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).state, "to_ship");
+  assert.equal(s.calls.update[0].p.metadata.fulfillment_status, "to_ship");
+  const bad = await fetchHandler(new Request("https://x.test/api/webhook", { method: "POST", headers: { "Stripe-Signature": header }, body: payload + " " }));
+  assert.equal(bad.status, 400);
 });
