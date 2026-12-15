@@ -1,5 +1,6 @@
 "use strict";
-/* The server sets every price. Unit prices live in the Stripe catalog under these lookup keys
+/* The server sets every price. Prices include US sales tax in every state (decision 14 Dec 2026, to revisit),
+   so Stripe Tax stays off and nothing is added at checkout. Unit prices live in the Stripe catalog under these lookup keys
    (made by scripts/setup-catalog.js); the amounts here guard against a price being changed by mistake. */
 const CATALOG = {
   "BMS16S200-RC1": {

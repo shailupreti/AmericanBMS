@@ -76,7 +76,7 @@
       } else if (showPrices()) {
         priceEl.innerHTML = A.money(unit) + (A.isPreview && !cfg.pricingApproved ? ' <span class="preview-tag">Proposed</span>' : "");
         if (!online(c)) noteEl.textContent = "per unit before freight and duties, which we include in your delivered quote";
-        else noteEl.textContent = q > 1 ? "per unit, " + A.money(unit * q) + " for " + q + " units, plus shipping and any sales tax" : "per unit, plus shipping and any sales tax";
+        else noteEl.textContent = q > 1 ? "per unit, " + A.money(unit * q) + " for " + q + " units, sales tax included, plus shipping" : "per unit, sales tax included, plus shipping";
       } else {
         priceEl.textContent = "Price on request"; noteEl.textContent = "We reply with pricing and lead time within one business day.";
       }
@@ -195,7 +195,7 @@
       if (showPrices()) {
         rows.push(['Subtotal (' + t.units + (t.units === 1 ? ' unit' : ' units') + ')', A.money(t.sub)]);
         rows.push(['Shipping to ' + countryName(c.country), isOn ? A.money(t.ship) : 'Quoted']);
-        rows.push(['Sales tax or GST', isOn ? 'Calculated at checkout' : 'Quoted']);
+        rows.push(['Sales tax', isOn ? 'Included in price' : 'Quoted']);
         sumEl.innerHTML = rows.map(function (r) { return '<div class="sum-row"><span>' + r[0] + '</span><span class="v">' + r[1] + '</span></div>'; }).join("") +
           '<div class="sum-row total"><span>' + (isOn ? 'Estimated total' : 'Product subtotal') + '</span><span class="v">' + A.money(isOn ? t.total : t.sub) + '</span></div>';
       } else {
@@ -254,8 +254,8 @@
     el.querySelector("[data-preview-summary]").innerHTML = c.items.map(function (i) {
       return '<div class="sum-row"><span>' + i.qty + ' x ' + product(i.sku).name + '</span><span class="v">' + A.money(unitPrice(i.sku, i.qty) * i.qty) + '</span></div>';
     }).join("") + '<div class="sum-row"><span>Shipping to ' + countryName(c.country) + '</span><span class="v">' + A.money(t.ship) + '</span></div>' +
-      '<div class="sum-row"><span>Sales tax</span><span class="v">Set by Stripe Tax</span></div>' +
-      '<div class="sum-row total"><span>Total before tax</span><span class="v">' + A.money(t.total) + '</span></div>';
+      '<div class="sum-row"><span>Sales tax</span><span class="v">Included in price</span></div>' +
+      '<div class="sum-row total"><span>Total</span><span class="v">' + A.money(t.total) + '</span></div>';
   }
 
   /* ---------- order success: show what Stripe reports, never assume ---------- */

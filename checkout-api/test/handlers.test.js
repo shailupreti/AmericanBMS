@@ -55,6 +55,7 @@ test("creates a hosted Checkout Session with catalog prices and the planner's in
   assert.deepEqual(params.shipping_address_collection.allowed_countries, ["US"]);
   assert.equal(params.shipping_options[0].shipping_rate_data.fixed_amount.amount, 2500);
   assert.equal(params.adaptive_pricing.enabled, true);
+  assert.equal(params.shipping_options[0].shipping_rate_data.tax_behavior, "inclusive");
   assert.equal(params.automatic_tax, undefined);
   assert.equal(o.idempotencyKey, "checkout-req-12345678");
   assert.equal(params.payment_intent_data.metadata.source, "americanbms.com");

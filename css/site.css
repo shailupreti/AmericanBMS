@@ -478,3 +478,18 @@ h2.h3{font-size:22px;line-height:1.2;margin-bottom:10px}
 
 .hero-board .chip{right:2%;bottom:-5%}
 @media (max-width:960px){.hero-board .chip{bottom:-2%}}
+
+/* FEOC compliant: badges and the home page band */
+.feoc-badge{display:inline-block;font-family:var(--narrow);font-weight:700;font-size:14px;line-height:1;padding:6px 11px;border-radius:999px;background:var(--blue-text);color:#fff;margin-right:10px;vertical-align:middle}
+.site-footer .feoc-line{display:flex;align-items:center;font-weight:500;color:#fff;margin:6px 0 14px}
+.hero-board .chip-feoc{left:2%;right:auto;top:0;bottom:auto;background:var(--blue-text);border-color:var(--blue-text);font-weight:700}
+.feoc-pill{display:inline-block;font-family:var(--narrow);font-weight:700;font-size:15px;line-height:1;color:var(--blue-text);border:1.5px solid var(--blue-text);border-radius:999px;padding:6px 12px;margin:0 0 16px}
+.feoc-band{background:var(--blue-text);color:#fff;padding:30px 0}
+.feoc-grid{display:grid;grid-template-columns:auto 1fr 1fr 1fr auto;gap:28px;align-items:center}
+.feoc-mark{font-family:var(--narrow);font-weight:700;font-size:28px;line-height:1.02;border:2px solid #fff;border-radius:12px;padding:12px 16px;text-align:center}
+.feoc-item h2,.feoc-item h3{color:#fff;font-size:18px;line-height:1.2;margin:0 0 4px}
+.feoc-item p{color:#fff;font-size:15px;line-height:1.45;margin:0;opacity:.92}
+.feoc-band .link-arrow{color:#fff}
+@media (max-width:1000px){.feoc-grid{grid-template-columns:1fr 1fr}.feoc-mark{grid-column:1/-1;justify-self:start}}
+@media (max-width:560px){.feoc-grid{grid-template-columns:1fr}}
+.hero-board .chip-feoc{top:-16px}

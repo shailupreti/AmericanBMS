@@ -16,9 +16,9 @@ const { CATALOG } = require("../lib/catalog");
   });
   for (const t of item.tiers) {
     const have = await stripe.prices.list({ lookup_keys: [t.lookupKey], limit: 1 });
-    if (have.data[0]) { console.log("exists", t.lookupKey, have.data[0].id); continue; }
-    const p = await stripe.prices.create({ product: product.id, currency: "usd", unit_amount: t.amount, tax_behavior: "exclusive",
-      lookup_key: t.lookupKey, nickname: item.name + " " + t.min + " to " + t.max + " units", metadata: { sku } });
+    if (have.data[0] && have.data[0].tax_behavior === "inclusive") { console.log("exists", t.lookupKey, have.data[0].id); continue; }
+    const p = await stripe.prices.create({ product: product.id, currency: "usd", unit_amount: t.amount, tax_behavior: "inclusive",
+      lookup_key: t.lookupKey, transfer_lookup_key: true, nickname: item.name + " " + t.min + " to " + t.max + " units", metadata: { sku } });
     console.log("created", t.lookupKey, p.id);
   }
 })().catch(e => { console.error(e.message); process.exit(1); });

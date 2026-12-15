@@ -19,7 +19,7 @@ Where orders show up
 
 Prices
   Prices live in the Stripe catalog under lookup keys abms_200a_unit_1_9 ($749) and
-  abms_200a_unit_10_49 ($679). The test catalog already exists. For live payments run, once:
+  abms_200a_unit_10_49 ($679), tax inclusive, as is the shipping charge. The test catalog already exists. For live payments run, once:
       STRIPE_SECRET_KEY=<live key> node scripts/setup-catalog.js
   lib/catalog.js holds the same amounts as a guard: checkout stops if Stripe's price differs.
   If prices change, change lib/catalog.js, the Stripe prices (new prices with the same
@@ -31,7 +31,10 @@ Environment variables in Vercel (Settings > Environment Variables)
   SITE_URL                https://americanbms.com
   ALLOWED_ORIGINS         https://americanbms.com,https://www.americanbms.com
                           (add http://localhost:8642 while testing from the local preview)
-  STRIPE_AUTOMATIC_TAX    false until Stripe Tax registrations are set up, then true
+  STRIPE_AUTOMATIC_TAX    false. Prices include US sales tax in every state and no tax is added
+                          at checkout (decision 14 Dec 2026, to revisit in a few months). If Stripe
+                          Tax is used later, add registrations first; with tax inclusive prices it
+                          then works out the tax inside the price.
 
 Webhook (Stripe Dashboard > Developers > Webhooks > Add endpoint)
   URL     https://<project>.vercel.app/api/webhook

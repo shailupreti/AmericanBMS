@@ -98,7 +98,7 @@ function makeCheckoutHandler(getStripe, env) {
           type: "fixed_amount",
           display_name: s.name,
           fixed_amount: { amount: s.amount, currency: "usd" },
-          tax_behavior: "exclusive",
+          tax_behavior: "inclusive",                                   // prices include US sales tax (decision 14 Dec 2026)
           delivery_estimate: { minimum: { unit: "business_day", value: s.min }, maximum: { unit: "business_day", value: s.max } }
         }
       }],
