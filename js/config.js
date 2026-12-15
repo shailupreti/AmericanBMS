@@ -1,13 +1,13 @@
 /* American BMS site settings. Edit this file, not the page code.
    Prices are in US dollars. Every price change here must also be made in
-   checkout-api/api/checkout.js, because the checkout server sets the final price. */
+   checkout-api/lib/catalog.js and in the Stripe catalog, because the checkout server charges the Stripe price. */
 window.ABMS = window.ABMS || {};
 window.ABMS.config = {
   currency: "USD",
 
   /* false: the live site shows "Price on request" and quote buttons.
      true:  the live site shows prices and online checkout. The local preview always shows prices. */
-  pricingApproved: false,
+  pricingApproved: true,
 
   products: {
     "BMS16S200-RC1": {
@@ -32,7 +32,7 @@ window.ABMS.config = {
   checkout: {
     /* Stripe Checkout endpoint from checkout-api (for example https://american-bms-checkout.vercel.app/api/checkout).
        Leave empty until the endpoint is live. */
-    apiUrl: "",
+    apiUrl: "https://americanbms-checkout-api.vercel.app/api/checkout",
     /* Optional fallback: a Stripe Payment Link for one unit with adjustable quantity. */
     paymentLink: ""
   },

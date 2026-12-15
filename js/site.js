@@ -49,8 +49,10 @@
       var bar = document.createElement("div");
       bar.className = "preview-bar";
       bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Preview notice");
-      bar.innerHTML = "<strong>Local preview.</strong> Prices shown are a proposal awaiting approval" +
-        (cfg.checkout && cfg.checkout.apiUrl ? "." : ", and checkout runs in preview mode until Stripe is connected.") +
+      var live = cfg.pricingApproved && cfg.checkout && cfg.checkout.apiUrl;
+      bar.innerHTML = "<strong>Local preview.</strong> " +
+        (live ? "Online checkout takes real payments and runs only on americanbms.com." :
+          "Prices shown are a proposal awaiting approval" + (cfg.checkout && cfg.checkout.apiUrl ? "." : ", and checkout runs in preview mode until Stripe is connected.")) +
         " Contact form messages from this preview reach admin@c4v.us.";
       document.body.insertBefore(bar, document.body.firstChild);
     }
